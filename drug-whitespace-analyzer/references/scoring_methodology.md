@@ -4,6 +4,15 @@
 
 Each disease is scored on five dimensions (0-10 scale), then combined into a composite White Space Score. v2.0 adds regulatory advantage and health economics dimensions, plus an approval probability model.
 
+## Missing Data
+
+A disease gets no composite score, and stays out of the rankings and charts, when:
+
+- its US prevalence is missing or is not a number, or
+- it has no rows in either the Approved Drugs or the Pipeline Drugs tab.
+
+Without this rule a gap in the database looks like a gap in the market. The reason is in the Data Gaps column. Scoring also stops if a tab uses a disease name that the Disease Epidemiology tab does not have.
+
 ## Dimension 1: Unmet Patient Need (0-10) — Weight: 30%
 
 Same calculation as v1 (see below). Captures patient suffering relative to available solutions.

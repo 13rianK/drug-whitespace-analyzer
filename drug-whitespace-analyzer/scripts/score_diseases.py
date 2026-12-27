@@ -18,6 +18,7 @@ Writes to:  White Space Scores tab, Historical Trends tab
 import argparse
 import math
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -46,15 +47,6 @@ PHASE_WEIGHTS = {
     "PHASE2": 0.3,
     "PHASE3": 0.6,
     "PHASE4": 0.9,
-}
-
-# Approval probability phase weights for expected approvals
-APPROVAL_PHASE_WEIGHTS = {
-    "PHASE1": 0.05,
-    "EARLY_PHASE1": 0.05,
-    "PHASE2": 0.15,
-    "PHASE3": 0.40,
-    "PHASE4": 0.80,
 }
 
 # v2.0 Composite score weights
@@ -129,27 +121,54 @@ def safe_bool(val, default=False):
     return bool(val)
 
 
+def normalize_phase(value):
+    """
+    Turn "Phase 2", "PHASE2" or "Phase 1b/2a" into a PHASE_WEIGHTS key.
+    A combined trial counts as its earlier phase. Returns None if no phase is given.
+    """
+    match = re.search(r"[1-4]", str(value or ""))
+    return f"PHASE{match.group()}" if match else None
+
+
 def build_approval_probability_lookup(wb):
     """
-    Build a lookup of approval probabilities by therapeutic area and phase.
-    Returns a dict: {therapeutic_area: {phase: probability}} or empty dict if tab not found.
+    Read the Approval Probability tab, which has one row per therapeutic area.
+    Returns {therapeutic_area: {"PHASE1": rate, ..., "orphan": boost, ...}}, or {} without the tab.
     """
+    if "Approval Probability" not in wb.sheetnames:
+        return {}
     lookup = {}
-    try:
-        ws = wb["Approval Probability"]
-        data = read_tab_as_dicts(ws)
-        for row in data:
-            ta = row.get("therapeutic_area", "").strip()
-            phase = row.get("trial_phase", "").strip()
-            prob = safe_float(row.get("approval_probability"), 0.5)
-            if ta and phase:
-                if ta not in lookup:
-                    lookup[ta] = {}
-                lookup[ta][phase] = prob
-    except KeyError:
-        # Approval Probability tab not found; use defaults
-        pass
+    for row in read_tab_as_dicts(wb["Approval Probability"]):
+        lookup[row["therapeutic_area"].strip()] = {
+            "PHASE1": safe_float(row.get("phase_1_to_approval")),
+            "PHASE2": safe_float(row.get("phase_2_to_approval")),
+            "PHASE3": safe_float(row.get("phase_3_to_approval")),
+            "PHASE4": safe_float(row.get("phase_3_to_approval")),  # the tab has no Phase 4 rate
+            "orphan": safe_float(row.get("orphan_boost"), 1.0),
+            "breakthrough": safe_float(row.get("breakthrough_boost"), 1.0),
+            "novel": safe_float(row.get("novel_moa_penalty"), 1.0),
+        }
     return lookup
+
+
+def find_unmatched_names(epi_data, **tabs):
+    """Disease names used in other tabs that the Disease Epidemiology tab doesn't have."""
+    known = {d.get("disease_name") for d in epi_data}
+    return {tab: sorted({r["disease_name"] for r in rows} - known)
+            for tab, rows in tabs.items() if {r["disease_name"] for r in rows} - known}
+
+
+def find_data_gaps(disease, drugs, pipeline):
+    """
+    Reasons a disease can't be ranked. Without this check, missing data reads as
+    "no drugs" or "no patients" and distorts the score.
+    """
+    gaps = []
+    if safe_int(disease.get("us_prevalence")) <= 0:
+        gaps.append("no usable US prevalence")
+    if not drugs and not pipeline:
+        gaps.append("no drug or trial data")
+    return "; ".join(gaps)
 
 
 def compute_scores(epi_data, drugs_data, pipeline_data, science_data, approval_prob_lookup=None):
@@ -192,7 +211,7 @@ def compute_scores(epi_data, drugs_data, pipeline_data, science_data, approval_p
                           ("RECRUITING", "NOT_YET_RECRUITING", "ACTIVE_NOT_RECRUITING", None, "")]
         pipeline_count = len(active_pipeline)
         weighted_pipeline = sum(
-            PHASE_WEIGHTS.get(p.get("trial_phase", "PHASE1"), 0.1)
+            PHASE_WEIGHTS.get(normalize_phase(p.get("trial_phase")), 0.1)
             for p in active_pipeline
         )
 
@@ -312,37 +331,23 @@ def compute_scores(epi_data, drugs_data, pipeline_data, science_data, approval_p
             0, 10)
 
         # ── Approval Probability & Expected New Approvals (v2.0) ────
-        approval_probs = approval_prob_lookup.get(area, {})
-        expected_new_approvals = 0.0
-        approval_probability_sum = 0.0
-        approval_count = 0
+        # Follows "Approval Probability Model" in references/scoring_methodology.md
+        rates = approval_prob_lookup.get(area) or approval_prob_lookup.get("Other")
+        probabilities = []
+        for drug in active_pipeline if rates else []:
+            prob = rates.get(normalize_phase(drug.get("trial_phase")), rates["PHASE1"])
+            if safe_bool(drug.get("orphan_drug")) or safe_bool(drug.get("orphan_designation")):
+                prob *= rates["orphan"]
+            if safe_bool(drug.get("breakthrough_therapy")) or safe_bool(drug.get("breakthrough_designation")):
+                prob *= rates["breakthrough"]
+            if drug.get("moa_novelty") == "novel":
+                prob *= rates["novel"]
+            probabilities.append(min(prob, 1.0))
 
-        for drug in active_pipeline:
-            phase = drug.get("trial_phase", "PHASE1")
-            base_prob = approval_probs.get(phase, 0.5)
-
-            # Apply orphan and breakthrough multipliers
-            if safe_bool(drug.get("orphan_drug", False)) or safe_bool(drug.get("orphan_designation", False)):
-                base_prob *= 1.25
-
-            if safe_bool(drug.get("breakthrough_therapy", False)) or safe_bool(drug.get("breakthrough_designation", False)):
-                base_prob *= 1.20
-
-            # Apply novel MOA penalty
-            if drug.get("moa_novelty", "") == "novel":
-                base_prob *= 0.70
-
-            # Phase-adjusted probability for expected approvals
-            phase_weight = APPROVAL_PHASE_WEIGHTS.get(phase, 0.1)
-            expected_new_approvals += base_prob * phase_weight
-
-            approval_probability_sum += base_prob
-            approval_count += 1
-
-        if approval_count > 0:
-            approval_probability_avg = clamp(approval_probability_sum / approval_count * 10)
-        else:
-            approval_probability_avg = 5.0
+        expected_new_approvals = sum(probabilities)
+        # Shown on the same 0-10 scale as the other scores
+        approval_probability_avg = (
+            10 * expected_new_approvals / len(probabilities) if probabilities else None)
 
         expected_new_approvals = round(expected_new_approvals, 2)
 
@@ -355,6 +360,7 @@ def compute_scores(epi_data, drugs_data, pipeline_data, science_data, approval_p
             health_econ * W_HEALTH_ECON
         )
         composite = clamp(composite)
+        data_gaps = find_data_gaps(disease, drugs, pipeline)
 
         # Underserved ratio
         denominator = approved_count + weighted_pipeline
@@ -370,7 +376,8 @@ def compute_scores(epi_data, drugs_data, pipeline_data, science_data, approval_p
             "approved_drug_count": approved_count,
             "pipeline_drug_count": pipeline_count,
             "weighted_pipeline_count": round(weighted_pipeline, 1),
-            "approval_probability_avg": round(approval_probability_avg, 1),
+            "approval_probability_avg": (
+                None if approval_probability_avg is None else round(approval_probability_avg, 1)),
             "expected_new_approvals": expected_new_approvals,
             "recent_publications": recent_pubs,
             "regulatory_advantage_score": round(regulatory_advantage, 1),
@@ -378,13 +385,15 @@ def compute_scores(epi_data, drugs_data, pipeline_data, science_data, approval_p
             "unmet_need_score": round(unmet_need, 1),
             "drug_coverage_gap": round(coverage_gap, 1),
             "scientific_complexity": round(complexity, 1),
-            "composite_whitespace_score": round(composite, 1),
+            "composite_whitespace_score": None if data_gaps else round(composite, 1),
             "underserved_ratio": round(underserved_ratio, 1),
             "score_date": datetime.now().strftime("%Y-%m-%d"),
+            "data_gaps": data_gaps,
         })
 
-    # Sort by composite score descending
-    scores.sort(key=lambda x: x["composite_whitespace_score"], reverse=True)
+    # Highest composite score first, then the diseases that can't be ranked
+    scores.sort(key=lambda x: (x["composite_whitespace_score"] is None,
+                               -(x["composite_whitespace_score"] or 0)))
     return scores
 
 
@@ -404,8 +413,10 @@ def write_scores(wb, scores):
         "approval_probability_avg", "expected_new_approvals", "recent_publications",
         "regulatory_advantage_score", "health_econ_score",
         "unmet_need_score", "drug_coverage_gap", "scientific_complexity",
-        "composite_whitespace_score", "underserved_ratio", "score_date"
+        "composite_whitespace_score", "underserved_ratio", "score_date", "data_gaps"
     ]
+    if ws.cell(row=1, column=len(columns)).value is None:  # workbook made before this column existed
+        ws.cell(row=1, column=len(columns)).value = "Data Gaps"
 
     data_font = Font(name="Arial", size=10)
     thin_border = Border(
@@ -421,8 +432,10 @@ def write_scores(wb, scores):
     low_fill = PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid")    # red
 
     for row_idx, score in enumerate(scores, 2):
-        composite = score.get("composite_whitespace_score", 0)
-        if composite >= 7:
+        composite = score.get("composite_whitespace_score")
+        if composite is None:
+            fill = PatternFill()
+        elif composite >= 7:
             fill = high_fill
         elif composite >= 4:
             fill = med_fill
@@ -464,6 +477,8 @@ def append_historical_snapshot(wb, scores):
 
     snapshot_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     for score in scores:
+        if score["data_gaps"]:
+            continue
         ws.append([
             snapshot_date,
             score.get("disease_name", ""),
@@ -497,6 +512,16 @@ def main():
         print("No diseases found in epidemiology tab. Add diseases first.")
         sys.exit(1)
 
+    unmatched = find_unmatched_names(epi_data, **{
+        "Approved Drugs": drugs_data, "Pipeline Drugs": pipeline_data,
+        "Basic Science Activity": science_data})
+    if unmatched:
+        print("Error: these names don't match the Disease Epidemiology tab, so their rows "
+              "would be ignored. Correct them and run again.")
+        for tab, names in unmatched.items():
+            print(f"  {tab}: {', '.join(names)}")
+        sys.exit(1)
+
     # Load approval probability data (optional)
     approval_prob_lookup = build_approval_probability_lookup(wb)
 
@@ -514,7 +539,8 @@ def main():
     print(f"{'Rank':<5} {'Disease':<28} {'Unmet':>6} {'Gap':>6} {'RegAd':>6} {'HealthE':>7} {'Score':>7}")
     print(f"{'-'*110}")
 
-    for i, s in enumerate(scores[:20], 1):
+    ranked = [s for s in scores if not s["data_gaps"]]
+    for i, s in enumerate(ranked[:20], 1):
         disease_name = s['disease_name'][:27]
         print(f"{i:<5} {disease_name:<28} "
               f"{s['unmet_need_score']:>6.1f} "
@@ -523,6 +549,8 @@ def main():
               f"{s['health_econ_score']:>7.1f} "
               f"{s['composite_whitespace_score']:>7.1f}")
 
+    print(f"\nRanked {len(ranked)} diseases. {len(scores) - len(ranked)} are unranked "
+          f"because data is missing (see the Data Gaps column).")
     print(f"\nScores written to:")
     print(f"  - White Space Scores tab (v2.0 scoring with new columns)")
     print(f"  - Historical Trends tab (snapshot appended)")

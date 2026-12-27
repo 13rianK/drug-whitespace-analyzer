@@ -1,149 +1,103 @@
 # Drug Development White Space Analysis
-## 200-Disease Landscape Report — March 2026
+## 200-Disease Landscape Report, rescored December 2026
 
-**Database:** 200 diseases | 403 approved drugs | 436 pipeline drugs | 163 basic science entries
-**Scoring Model:** v2.0 — 5 dimensions, ICD-10 chapter mapping, phase-weighted pipeline
+**Database:** 200 diseases | 405 approved drugs | 436 pipeline drugs | 163 basic science entries
+**Ranked:** 162 diseases. 38 are unranked because data is missing.
+**Scoring model:** v2.0, five dimensions with phase-weighted pipeline
 
----
-
-## Executive Summary
-
-The expanded 200-disease database now covers **18 ICD-10 chapters** spanning the full breadth of drug-treatable disease. Scoring reveals **12 critical-priority** diseases (composite ≥ 7.5) and **33 high-priority** diseases (6.5–7.4), representing the strongest white space opportunities for new drug development.
-
-**Key findings:**
-
-- **Coronary artery disease (CAD)** ranks #1 overall (8.5) — enormous patient burden with a surprisingly thin pipeline relative to prevalence
-- **Perinatal/obstetric conditions** are the most underserved ICD-10 chapters (avg 7.3 and 6.9) — preterm birth and hypoxic-ischemic encephalopathy are near the top
-- **Oncology** contributes the most individual high-scoring diseases (AML, RCC, gastric, HNSCC, NHL all ≥ 7.9) but also has the most pipeline activity
-- **Mental health** shows consistent unmet need across OCD, alcohol use disorder, anorexia, and opioid use disorder
-- **Hematology** punches above its weight with von Willebrand disease (#3), warm AIHA, and systemic mastocytosis in the top 15
-- **Tinnitus** (#12, score 7.5) stands out as a high-prevalence condition with almost no approved therapies
+> This replaces the March 2026 report. In that version, drugs and patient numbers already in the database were not counted for many diseases, so diseases with missing data ranked near the top. Coronary artery disease was #1 with 0 drugs counted; it is now #11.
 
 ---
 
-## Top 30 White Space Opportunities
+## Read this first
+
+The drug lists are samples, not complete lists. No disease has more than 5 approved drugs in the database, and hypertension has 3. Coverage gaps are therefore overstated for well-treated diseases. Use the ranking to decide what to look into, not as a finding.
+
+---
+
+## Top 30
 
 | Rank | Disease | Score | Unmet Need | Coverage Gap | Regulatory | Health Econ | Complexity | Area |
 |------|---------|-------|------------|-------------|-----------|-------------|-----------|------|
-| 1 | Coronary artery disease (CAD) | 8.5 | 9.7 | 10.0 | 5.0 | 10.0 | 4.2 | Cardiovascular |
-| 2 | Preterm birth | 8.3 | 9.1 | 10.0 | 5.0 | 10.0 | 4.2 | Obstetrics |
-| 3 | Von Willebrand disease | 8.2 | 7.0 | 10.0 | 7.0 | 7.9 | 0.8 | Hematology |
-| 4 | Acute myeloid leukemia (AML) | 8.0 | 7.9 | 10.0 | 5.0 | 10.0 | 4.2 | Oncology |
-| 5 | Renal cell carcinoma | 7.9 | 8.4 | 10.0 | 5.0 | 8.6 | 4.2 | Oncology |
-| 6 | Gastric cancer | 7.9 | 8.1 | 10.0 | 5.0 | 8.8 | 4.2 | Oncology |
-| 7 | HNSCC | 7.9 | 8.2 | 10.0 | 5.0 | 8.6 | 4.2 | Oncology |
-| 8 | Non-Hodgkin's lymphoma | 7.9 | 8.4 | 10.0 | 5.0 | 8.6 | 4.2 | Oncology |
-| 9 | OCD | 7.7 | 8.0 | 10.0 | 5.0 | 7.8 | 4.2 | Mental Health |
-| 10 | ALS | 7.6 | 8.0 | 10.0 | 5.0 | 7.6 | 4.2 | Neurology |
-| 11 | Perinatal HIE | 7.6 | 7.2 | 10.0 | 5.0 | 9.0 | 4.2 | Obstetrics |
-| 12 | Tinnitus | 7.5 | 7.5 | 9.6 | 1.8 | 7.4 | 0.4 | Otolaryngology |
-| 13 | Warm AIHA | 7.4 | 6.9 | 10.0 | 5.0 | 8.0 | 4.2 | Hematology |
-| 14 | Systemic mastocytosis | 7.4 | 6.9 | 10.0 | 5.0 | 8.3 | 4.2 | Hematology |
-| 15 | AMD | 7.3 | 7.4 | 7.8 | 2.5 | 8.6 | 0.4 | Ophthalmology |
-| 16 | CIDP | 7.3 | 6.6 | 10.0 | 5.0 | 8.1 | 4.2 | Neurology |
-| 17 | Alzheimer's disease | 7.2 | 8.3 | 7.0 | 1.2 | 10.0 | 1.2 | Neurology |
-| 18 | Alcohol use disorder | 7.2 | 8.5 | 8.1 | 0.0 | 8.0 | 0.8 | Mental Health |
-| 19 | MRSA | 7.2 | 6.4 | 10.0 | 5.0 | 7.5 | 4.2 | Infectious Disease |
-| 20 | Primary immunodeficiency | 7.1 | 7.5 | 6.3 | 5.2 | 8.3 | 1.6 | Immunology |
-| 21 | Anorexia nervosa | 7.1 | 7.8 | 7.7 | 1.8 | 7.6 | 0.4 | Mental Health |
-| 22 | Atopic dermatitis | 7.0 | 7.0 | 8.8 | 1.8 | 7.2 | 0.8 | Dermatology |
-| 23 | DiGeorge syndrome | 7.0 | 6.5 | 10.0 | 5.0 | 6.6 | 4.2 | Congenital |
-| 24 | Opioid use disorder | 7.0 | 8.3 | 7.6 | 0.0 | 8.3 | 0.8 | Mental Health |
-| 25 | Neonatal RDS | 7.0 | 6.0 | 10.0 | 5.0 | 7.1 | 4.2 | Respiratory |
-| 26 | Fragile X syndrome | 6.9 | 6.0 | 10.0 | 5.0 | 6.7 | 4.2 | Congenital |
-| 27 | Chronic pain syndrome | 6.9 | 5.1 | 10.0 | 5.0 | 8.5 | 4.2 | Pain |
-| 28 | Major burns | 6.9 | 6.0 | 10.0 | 5.0 | 6.9 | 4.2 | Other |
-| 29 | Hypertension | 6.8 | 6.8 | 9.2 | 0.5 | 7.5 | 1.1 | Cardiovascular |
-| 30 | Diabetic retinopathy | 6.7 | 7.0 | 7.6 | 1.8 | 7.4 | 1.4 | Ophthalmology |
+| 1 | Tinnitus | 7.5 | 7.5 | 9.6 | 1.8 | 7.4 | 0.4 | Otolaryngology |
+| 2 | Long COVID | 7.3 | 7.8 | 8.9 | 0.0 | 8.8 | 0.8 | Infectious Disease |
+| 3 | Alzheimer's disease | 7.2 | 8.3 | 6.7 | 1.2 | 10.0 | 1.2 | Neurology |
+| 4 | Age-related macular degeneration (AMD) | 7.2 | 7.4 | 7.5 | 2.5 | 8.6 | 0.4 | Ophthalmology |
+| 5 | Von Willebrand disease | 7.2 | 6.2 | 8.0 | 5.2 | 7.5 | 0.4 | Hematology |
+| 6 | Alcohol Use Disorder | 7.2 | 8.5 | 8.1 | 0.0 | 8.0 | 0.8 | Mental Health |
+| 7 | Primary immunodeficiency disorders | 7.1 | 7.5 | 6.3 | 5.2 | 8.3 | 1.6 | Immunology |
+| 8 | Anorexia nervosa | 7.1 | 7.8 | 7.7 | 1.8 | 7.6 | 0.4 | Mental Health |
+| 9 | Interstitial Cystitis/Bladder Pain Syndrome | 7.1 | 7.0 | 8.3 | 1.8 | 8.1 | 0.4 | Urology/Gynecology |
+| 10 | Atopic dermatitis (eczema) | 7.0 | 7.0 | 8.7 | 1.8 | 7.2 | 0.8 | Dermatology |
+| 11 | Coronary artery disease (CAD) | 7.0 | 8.2 | 7.2 | 0.0 | 8.6 | 0.4 | Cardiovascular |
+| 12 | Opioid Use Disorder | 7.0 | 8.3 | 7.5 | 0.0 | 8.3 | 0.8 | Mental Health |
+| 13 | Hypertension | 6.8 | 6.8 | 9.1 | 0.5 | 7.5 | 1.1 | Cardiovascular |
+| 14 | Ischemic Stroke | 6.8 | 7.9 | 6.5 | 0.0 | 9.3 | 0.8 | Neurology |
+| 15 | Aortic Valve Stenosis | 6.8 | 8.0 | 7.1 | 0.0 | 8.1 | 0.4 | Cardiovascular |
+| 16 | ADHD - Attention deficit hyperactivity disorder | 6.7 | 6.1 | 7.9 | 1.7 | 7.7 | 0.4 | Mental Health |
+| 17 | Autism Spectrum Disorder | 6.7 | 6.6 | 7.4 | 0.9 | 9.0 | 0.8 | Mental Health |
+| 18 | Osteoporosis | 6.7 | 7.2 | 9.5 | 0.0 | 6.6 | 2.1 | Musculoskeletal |
+| 19 | Chronic Kidney Disease | 6.6 | 7.4 | 7.9 | 1.2 | 5.6 | 0.8 | Cardiovascular |
+| 20 | Diabetic retinopathy | 6.6 | 7.0 | 7.3 | 1.8 | 7.4 | 1.4 | Ophthalmology |
+| 21 | Retinitis pigmentosa | 6.6 | 6.5 | 4.0 | 6.6 | 7.8 | 0.4 | Ophthalmology |
+| 22 | Generalized anxiety disorder (GAD) | 6.6 | 6.3 | 7.2 | 1.4 | 8.3 | 0.4 | Mental Health |
+| 23 | Type 2 Diabetes | 6.5 | 5.5 | 8.1 | 1.7 | 7.9 | 0.8 | Endocrine/Metabolic |
+| 24 | Obesity | 6.5 | 5.2 | 8.6 | 1.5 | 7.7 | 0.8 | Endocrine/Metabolic |
+| 25 | Fibromyalgia | 6.5 | 6.8 | 7.6 | 0.0 | 7.3 | 0.4 | Pain |
+| 26 | Otosclerosis | 6.5 | 6.8 | 8.5 | 0.0 | 7.5 | 2.1 | Otolaryngology |
+| 27 | Obsessive-compulsive disorder | 6.5 | 7.0 | 7.5 | 0.0 | 7.1 | 0.4 | Mental Health |
+| 28 | NAFLD/NASH | 6.4 | 5.5 | 7.8 | 1.9 | 7.5 | 0.8 | Endocrine/Metabolic |
+| 29 | Gout | 6.4 | 6.3 | 9.4 | 0.0 | 6.7 | 2.1 | Musculoskeletal |
+| 30 | Endometrial cancer | 6.3 | 7.3 | 5.7 | 1.7 | 6.6 | 0.4 | Oncology |
 
 ---
 
-## Therapeutic Area Rankings
+## Therapeutic areas
 
-Ordered by average composite white space score across all diseases in the area:
+Average score, for areas with at least three ranked diseases:
 
-| Rank | Therapeutic Area | Avg Score | # Diseases | Notable Opportunities |
-|------|-----------------|-----------|-----------|----------------------|
-| 1 | Obstetrics/Gynecology | 6.9 | 4 | Preterm birth (8.3), Perinatal HIE (7.6) |
-| 2 | Pain | 6.5 | 3 | Chronic pain syndrome (6.9) |
-| 3 | Genetics/Congenital | 6.5 | 5 | DiGeorge (7.0), Fragile X (6.9) |
-| 4 | Urology/Gynecology | 6.3 | 3 | — |
-| 5 | Mental Health | 6.3 | 13 | OCD (7.7), Alcohol use (7.2), Anorexia (7.1) |
-| 6 | Immunology | 6.2 | 4 | Primary immunodeficiency (7.1) |
-| 7 | Hematology | 6.1 | 11 | Von Willebrand (8.2), Warm AIHA (7.4) |
-| 8 | Ophthalmology | 6.1 | 9 | AMD (7.3), Diabetic retinopathy (6.7) |
-| 9 | Dermatology | 6.0 | 8 | Atopic dermatitis (7.0) |
-| 10 | Oncology | 6.0 | 27 | AML (8.0), RCC/Gastric/HNSCC/NHL (7.9) |
-| 11 | Neurology | 5.9 | 17 | ALS (7.6), CIDP (7.3), Alzheimer's (7.2) |
-| 12 | Otolaryngology | 5.9 | 4 | Tinnitus (7.5) |
-| 13 | Cardiovascular | 5.9 | 13 | CAD (8.5), Hypertension (6.8) |
-| 14 | Nephrology | 5.8 | 4 | — |
-| 15 | Endocrine/Metabolic | 5.7 | 12 | — |
-
----
-
-## ICD-10 Chapter Rankings
-
-| Chapter | Name | Avg Score | # Diseases |
-|---------|------|-----------|-----------|
-| XVI | Perinatal Conditions | 7.3 | 2 |
-| XV | Pregnancy & Childbirth | 6.9 | 2 |
-| XVII | Congenital Malformations | 6.3 | 5 |
-| XIX | Injury & Poisoning | 6.3 | 5 |
-| III | Blood & Immune Disorders | 6.2 | 12 |
-| V | Mental & Behavioral Disorders | 6.2 | 14 |
-| XIV | Genitourinary System | 6.1 | 8 |
-| II | Neoplasms | 6.0 | 29 |
-| IX | Circulatory System | 6.0 | 12 |
-| VII | Eye & Adnexa | 6.0 | 8 |
-| VIII | Ear & Mastoid | 5.9 | 4 |
-| VI | Nervous System | 5.9 | 20 |
-| XII | Skin & Subcutaneous Tissue | 5.8 | 9 |
-| IV | Endocrine, Nutritional & Metabolic | 5.6 | 20 |
-| XIII | Musculoskeletal & Connective Tissue | 5.5 | 15 |
-| I | Infectious & Parasitic Diseases | 5.3 | 14 |
-| XI | Digestive System | 5.2 | 13 |
-| X | Respiratory System | 5.0 | 7 |
+| Therapeutic Area | Avg Score | # Ranked | Highest |
+|-----------------|-----------|----------|---------|
+| Mental Health | 6.4 | 13 | Alcohol Use Disorder (7.2) |
+| Immunology | 6.3 | 3 | Primary immunodeficiency disorders (7.1) |
+| Ophthalmology | 6.2 | 7 | Age-related macular degeneration (AMD) (7.2) |
+| Dermatology | 6.1 | 7 | Atopic dermatitis (eczema) (7.0) |
+| Cardiovascular | 6.0 | 12 | Coronary artery disease (CAD) (7.0) |
+| Otolaryngology | 5.9 | 4 | Tinnitus (7.5) |
+| Neurology | 5.6 | 16 | Alzheimer's disease (7.2) |
+| Hematology | 5.6 | 9 | Von Willebrand disease (7.2) |
+| Oncology | 5.6 | 26 | Endometrial cancer (6.3) |
+| Endocrine/Metabolic | 5.5 | 11 | Type 2 Diabetes (6.5) |
+| Respiratory | 5.4 | 9 | Pulmonary Embolism (6.3) |
+| Autoimmune | 5.4 | 12 | Lupus Nephritis (6.1) |
+| Infectious Disease | 5.2 | 9 | Long COVID (7.3) |
+| Rare Disease | 5.1 | 7 | Fabry disease (6.2) |
+| Gastroenterology | 4.9 | 6 | Gastroparesis (6.0) |
 
 ---
 
-## Score Distribution
+## Score distribution
 
-| Tier | Count | % of Database | Interpretation |
-|------|-------|--------------|---------------|
-| Critical (≥ 7.5) | 12 | 6% | Highest-impact development opportunities |
-| High (6.5–7.4) | 33 | 16% | Strong white space with viable paths |
-| Moderate (5.5–6.4) | 83 | 42% | Meaningful gaps, moderate competition |
-| Lower (< 5.5) | 72 | 36% | Well-served or niche opportunities |
-
----
-
-## Strategic Themes
-
-### 1. Perinatal & Obstetric Medicine — The Forgotten Frontier
-ICD-10 Chapters XV and XVI rank #1 and #2 by average score. Preterm birth (8.3) and perinatal HIE (7.6) represent massive unmet need with virtually no targeted therapies. Regulatory pathways exist (orphan drug for neonatal conditions) but almost no pharma pipeline activity targets these areas.
-
-### 2. High-Prevalence Cardiovascular — Volume Opportunity
-CAD tops the entire ranking at 8.5 despite being the most common cause of death globally. The paradox: hundreds of millions of patients, yet the drug pipeline is dominated by generic statins and blood thinners. Novel mechanisms (anti-inflammatory, PCSK9 successors, gene therapy for familial hyperlipidemia) represent enormous market potential.
-
-### 3. Hematology's Hidden Gems
-Von Willebrand disease (#3), warm AIHA (#13), and systemic mastocytosis (#14) are rare-to-uncommon conditions with regulatory advantages (orphan drug designation) and very few competitors. These offer high probability of approval with fast-track pathways.
-
-### 4. Mental Health Pipeline Deficit
-OCD (#9), alcohol use disorder (#18), anorexia (#21), and opioid use disorder (#24) all score ≥ 7.0. Despite affecting tens of millions, these conditions have aging drug arsenals with few novel mechanisms in clinical trials. Psychedelic-assisted therapies and neuromodulation represent emerging but underexplored fronts.
-
-### 5. Sensory Medicine — Tinnitus as Case Study
-Tinnitus ranks #12 (7.5) with ~50 million US sufferers and zero FDA-approved treatments. This pattern repeats across otolaryngology and ophthalmology where high-prevalence conditions have limited therapeutic options.
+| Tier | Count | % of ranked |
+|------|-------|-------------|
+| Critical (7.5 and up) | 1 | 1% |
+| High (6.5 to 7.4) | 26 | 16% |
+| Moderate (5.5 to 6.4) | 79 | 49% |
+| Lower (below 5.5) | 56 | 35% |
 
 ---
 
-## Methodology Notes
+## Not ranked
 
-- **Scoring dimensions:** Unmet Patient Need (30%), Drug Coverage Gap (25%), Scientific Complexity (15%), Regulatory Advantage (15%), Health Economics (15%)
-- **Pipeline weighting:** Phase 1 = 0.1, Phase 2 = 0.3, Phase 3 = 0.6, Phase 4 = 0.9
-- **Data sources:** ClinicalTrials.gov, PubMed, CDC, WHO/GBD, FDA, ICD-10
-- **Date pulled:** March 2026
+- **No usable US prevalence** (23): Anaphylaxis, Autoimmune Hepatitis, CMV Infection, Chronic Pancreatitis, Community-Acquired Pneumonia, Deep Vein Thrombosis, Dengue Fever, Eosinophilic Esophagitis, Epidermolysis Bullosa, FSGS, Glioblastoma, IgA Nephropathy, Lyme Disease, MRSA/Staphylococcus aureus, Malaria, Membranous Nephropathy, Pemphigus Vulgaris, Polycystic Ovary Syndrome, Primary Sclerosing Cholangitis, RSV, Sepsis, Traumatic Brain Injury, Uveitis
+- **No drug or trial data** (7): DiGeorge syndrome, Fragile X syndrome, Noonan syndrome, Perinatal hypoxic-ischemic encephalopathy, Preterm birth, Systemic mastocytosis, Warm autoimmune hemolytic anemia
+- **No usable US prevalence; no drug or trial data** (8): Age-Related Cataracts, Chronic Pain Syndrome, Kidney Stones, Major Burns, Neonatal Respiratory Distress Syndrome, Paget's Disease of Bone, Polymyalgia Rheumatica, Urinary Incontinence
 
 ---
 
-*Generated by Drug White Space Analyzer v2.0*
+## Methodology notes
+
+- **Weights:** Unmet Patient Need 30%, Drug Coverage Gap 25%, Scientific Complexity (inverted) 15%, Regulatory Advantage 15%, Health Economics 15%
+- **Pipeline weighting:** Phase 1 = 0.1, Phase 2 = 0.3, Phase 3 = 0.6, Phase 4 = 0.9. A combined trial counts as its earlier phase.
+- **Text in number columns:** 47 prevalence entries written as text were converted to numbers. Each cell has a comment with the original text and the rule used. Mortality, cost, economic burden and QALY entries written as text still count as unknown.
+- **Data pulled:** March 2026, except two drugs and one prevalence figure added in December 2026
