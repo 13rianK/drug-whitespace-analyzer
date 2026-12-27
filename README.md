@@ -88,7 +88,9 @@ The Excel workbook contains 8 tabs:
 
 ## Current Coverage
 
-The included database covers **200 diseases**, **403 approved drugs**, and **436 pipeline drugs** across **18 ICD-10 chapters** and **22 therapeutic areas**:
+162 of the 200 diseases are ranked. The rest lack a usable US prevalence or any drug data, and the Data Gaps column says which. The drug lists are samples of up to five per disease, not complete lists.
+
+The included database covers **200 diseases**, **405 approved drugs**, and **436 pipeline drugs** across **18 ICD-10 chapters** and **22 therapeutic areas**:
 
 - **Oncology** (27): Lung, breast, colorectal, pancreatic, liver, melanoma, prostate, ovarian, glioblastoma, bladder, AML, RCC, gastric, HNSCC, NHL, thyroid, mesothelioma, soft tissue sarcoma, cervical, endometrial, cholangiocarcinoma, testicular, Merkel cell, MDS, CML, myelofibrosis, Waldenström's
 - **Neurology** (17): Alzheimer's, Parkinson's, ALS, MS, epilepsy, migraine, Huntington's, CIDP, myasthenia gravis, narcolepsy, essential tremor, Charcot-Marie-Tooth, cluster headache, trigeminal neuralgia, Tourette syndrome, spinal cord injury, TBI

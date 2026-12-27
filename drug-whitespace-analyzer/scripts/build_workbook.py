@@ -70,7 +70,7 @@ TABS = {
         "approval_probability_avg", "expected_new_approvals",
         "recent_publications", "regulatory_advantage_score", "health_econ_score",
         "unmet_need_score", "drug_coverage_gap", "scientific_complexity",
-        "composite_whitespace_score", "underserved_ratio", "score_date"
+        "composite_whitespace_score", "underserved_ratio", "score_date", "data_gaps"
     ],
     "Historical Trends": [
         "disease_name", "snapshot_date", "approved_drug_count",

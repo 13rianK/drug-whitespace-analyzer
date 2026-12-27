@@ -88,8 +88,8 @@
 | approved_drug_count | int | Count from Approved Drugs tab | 4 |
 | pipeline_drug_count | int | Count from Pipeline tab (active only) | 87 |
 | weighted_pipeline_count | float | Phase-weighted | 32.4 |
-| approval_probability_avg | float | Avg historical approval probability for this area | 0.12 |
-| expected_new_approvals | float | weighted_pipeline × avg_approval_probability | 3.9 |
+| approval_probability_avg | float | 0-10: average approval probability of the active pipeline | 1.2 |
+| expected_new_approvals | float | Sum of each active trial's approval probability | 3.9 |
 | recent_publications | int | Count from Basic Science tab (last 3 years) | 156 |
 | regulatory_advantage_score | float | 0-10: orphan + breakthrough + fast-track density | 6.5 |
 | health_econ_score | float | 0-10: cost burden vs treatment availability | 7.2 |
@@ -99,6 +99,7 @@
 | composite_whitespace_score | float | Weighted combination | 6.27 |
 | underserved_ratio | float | Prevalence / (approved + weighted pipeline) | 1703.3 |
 | score_date | date | When scores were computed | 2026-03-08 |
+| data_gaps | str | Why a disease has no composite score; blank if it is ranked | no usable US prevalence |
 
 ## Tab 6: Historical Trends
 

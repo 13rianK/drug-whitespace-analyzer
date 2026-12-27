@@ -490,7 +490,8 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
 
     wb = openpyxl.load_workbook(args.workbook_path)
-    scores = read_scores(wb)
+    # Diseases without a composite score have data gaps and would plot in the wrong place
+    scores = [s for s in read_scores(wb) if s.get("composite_whitespace_score") is not None]
 
     if not scores:
         print("No scores found. Run score_diseases.py first.")
